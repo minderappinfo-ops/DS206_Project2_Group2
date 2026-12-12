@@ -1,4 +1,3 @@
--- DS 206 Group Project #2 (Group 2)
 -- Static DDL: Audit tables, Dim_SOR, Sequences, Dimensions (SCD1-SCD4), FactOrders, fact_error
 
 USE ORDER_DDS;
@@ -10,7 +9,7 @@ BEGIN
 END;
 GO
 
--- 1. Rerunnable DROP order: Facts -> Dimensions -> Audit -> Sequences (Lecture 6 & 10)
+-- 1. Rerunnable DROP order: Facts -> Dimensions -> Audit -> Sequences  
 DROP TABLE IF EXISTS dbo.fact_error;
 DROP TABLE IF EXISTS dbo.FactOrders;
 DROP TABLE IF EXISTS dbo.DimTerritories_History;
@@ -32,7 +31,7 @@ DROP SEQUENCE IF EXISTS dbo.Customer_DURABLE_SK_Seq;
 DROP SEQUENCE IF EXISTS dbo.Product_DURABLE_SK_Seq;
 GO
 
--- 2. Durable Surrogate Key Sequences for SCD2 Dimensions (Lecture 11)
+-- 2. Durable Surrogate Key Sequences for SCD2 Dimensions  
 CREATE SEQUENCE dbo.Customer_DURABLE_SK_Seq
     AS INT
     START WITH 1
@@ -139,7 +138,7 @@ CREATE UNIQUE NONCLUSTERED INDEX UX_DimCustomers_Active
     WHERE IsCurrent = 1;
 GO
 
--- DimEmployees: SCD1 with delete (self-referencing Manager_sk -> Employee_sk per Lecture 10)
+-- DimEmployees: SCD1 with delete (self-referencing Manager_sk -> Employee_sk)
 CREATE TABLE dbo.DimEmployees (
     Employee_sk       INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     EmployeeID_nk     INT               NOT NULL UNIQUE,
