@@ -16,10 +16,10 @@ PASS="${MSSQL_SA_PASSWORD:-${CFG_PASS}}"
 
 if [ -x "/opt/mssql-tools/bin/sqlcmd" ]; then
     SQLCMD="/opt/mssql-tools/bin/sqlcmd"
-    EXTRA_FLAGS=""
+    EXTRA_FLAGS="-I"
 elif [ -x "/opt/mssql-tools18/bin/sqlcmd" ]; then
     SQLCMD="/opt/mssql-tools18/bin/sqlcmd"
-    EXTRA_FLAGS="-C"
+    EXTRA_FLAGS="-C -I"
 else
     echo "ERROR: sqlcmd binary not found." >&2
     exit 1
