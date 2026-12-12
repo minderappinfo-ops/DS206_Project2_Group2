@@ -206,3 +206,142 @@ CREATE TABLE dbo.DimShippers (
     etl_updated_at    DATETIME2(0)      NOT NULL DEFAULT SYSDATETIME()
 );
 GO
+
+-- 6. Group 2 Dimensions (SCD3 & SCD4)
+-- DimSuppliers: SCD3 with delete (one tracked attribute: ContactName current & prior + CHAR(8) ValidTo)
+CREATE TABLE dbo.DimSuppliers (
+    Supplier_sk               INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    SupplierID_nk             INT               NOT NULL UNIQUE,
+    SOR_SK                    INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
+    staging_raw_id_sk         INT               NOT NULL,
+    CompanyName               NVARCHAR(100)     NOT NULL,
+    ContactName               NVARCHAR(100)     NULL,
+    ContactName_Prev1         NVARCHAR(100)     NULL,
+    ContactName_Prev1_ValidTo CHAR(8)           NULL,
+    ContactTitle              NVARCHAR(100)     NULL,
+    Address                   NVARCHAR(150)     NULL,
+    City                      NVARCHAR(50)      NULL,
+    Region                    NVARCHAR(50)      NULL,
+    PostalCode                NVARCHAR(25)      NULL,
+    Country                   NVARCHAR(50)      NULL,
+    Phone                     NVARCHAR(40)      NULL,
+    Fax                       NVARCHAR(40)      NULL,
+    HomePage                  NVARCHAR(255)     NULL,
+    etl_updated_at            DATETIME2(0)      NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+-- DimRegion: SCD4 (Current table + History table per Lecture 11)
+CREATE TABLE dbo.DimRegion (
+    Region_sk         INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RegionID_nk       INT               NOT NULL UNIQUE,
+    SOR_SK            INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
+    staging_raw_id_sk INT               NOT NULL,
+    RegionDescription NVARCHAR(50)      NOT NULL,
+    RegionCategory    NVARCHAR(30)      NULL,
+    RegionImportance  NVARCHAR(30)      NULL,
+    ValidFrom         DATETIME2(0)      NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE dbo.DimRegion_History (
+    HistoryID         INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    RegionID_nk       INT               NOT NULL,
+    SOR_SK            INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
+    staging_raw_id_sk INT               NOT NULL,
+    RegionDescription NVARCHAR(50)      NOT NULL,
+    RegionCategory    NVARCHAR(30)      NULL,
+    RegionImportance  NVARCHAR(30)      NULL,
+    ValidFrom         DATETIME2(0)      NULL,
+    ValidTo           DATETIME2(0)      NOT NULL
+);
+GO
+
+-- DimTerritories: SCD4 (Current table + History table; flattened with RegionDescription per Table 2 FK)
+CREATE TABLE dbo.DimTerritories (
+    Territory_sk         INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    TerritoryID_nk       INT               NOT NULL UNIQUE,
+    SOR_SK               INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
+    staging_raw_id_sk    INT               NOT NULL,
+    TerritoryDescription NVARCHAR(50)      NOT NULL,
+    TerritoryCode        NVARCHAR(10)      NULL,
+    RegionID_nk          INT               NOT NULL,
+    RegionDescription    NVARCHAR(50)      NULL,
+    ValidFrom            DATETIME2(0)      NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
+CREATE TABLE dbo.DimTerritories_History (
+    HistoryID            INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    TerritoryID_nk       INT               NOT NULL,
+    SOR_SK               INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
+    staging_raw_id_sk    INT               NOT NULL,
+    TerritoryDescription NVARCHAR(50)      NOT NULL,
+    TerritoryCode        NVARCHAR(10)      NULL,
+    RegionID_nk          INT               NOT NULL,
+    RegionDescription    NVARCHAR(50)      NULL,
+    ValidFrom            DATETIME2(0)      NULL,
+    ValidTo              DATETIME2(0)      NOT NULL
+);
+GO
+
+-- 7. FactOrders (SNAPSHOT at OrderID_dd + ProductID_dd grain; ON DELETE NO ACTION on all FKs)
+CREATE TABLE dbo.FactOrders (
+    FactOrders_sk            BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    OrderID_dd               INT                  NOT NULL,
+    ProductID_dd             INT                  NOT NULL,
+    Customer_sk              INT                  NOT NULL REFERENCES dbo.DimCustomers(Customer_sk) ON DELETE NO ACTION,
+    Employee_sk              INT                  NOT NULL REFERENCES dbo.DimEmployees(Employee_sk) ON DELETE NO ACTION,
+    Product_sk               INT                  NOT NULL REFERENCES dbo.DimProducts(Product_sk) ON DELETE NO ACTION,
+    Shipper_sk               INT                  NOT NULL REFERENCES dbo.DimShippers(Shipper_sk) ON DELETE NO ACTION,
+    Territory_sk             INT                  NOT NULL REFERENCES dbo.DimTerritories(Territory_sk) ON DELETE NO ACTION,
+    Region_sk                INT                  NOT NULL REFERENCES dbo.DimRegion(Region_sk) ON DELETE NO ACTION,
+    Category_sk              INT                  NOT NULL REFERENCES dbo.DimCategories(Category_sk) ON DELETE NO ACTION,
+    Supplier_sk              INT                  NOT NULL REFERENCES dbo.DimSuppliers(Supplier_sk) ON DELETE NO ACTION,
+    SOR_SK                   INT                  NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK) ON DELETE NO ACTION,
+    staging_raw_id_sk        INT                  NOT NULL,
+    orders_staging_raw_id_sk INT                  NOT NULL,
+    OrderDate                DATE                 NOT NULL,
+    RequiredDate             DATE                 NULL,
+    ShippedDate              DATE                 NULL,
+    order_date_sk            INT                  NOT NULL,
+    required_date_sk         INT                  NULL,
+    shipped_date_sk          INT                  NULL,
+    UnitPrice                DECIMAL(10,2)        NOT NULL,
+    Quantity                 INT                  NOT NULL,
+    Discount                 DECIMAL(5,4)         NOT NULL DEFAULT 0,
+    GrossAmount              AS CAST(Quantity * UnitPrice AS DECIMAL(14,2)) PERSISTED,
+    NetSalesAmount           AS CAST(Quantity * UnitPrice * (1.0 - Discount) AS DECIMAL(14,2)) PERSISTED,
+    Freight                  DECIMAL(10,2)        NULL,
+    ShipName                 NVARCHAR(100)        NULL,
+    ShipAddress              NVARCHAR(150)        NULL,
+    ShipCity                 NVARCHAR(50)         NULL,
+    ShipRegion               NVARCHAR(50)         NULL,
+    ShipPostalCode           NVARCHAR(25)         NULL,
+    ShipCountry              NVARCHAR(50)         NULL,
+    snapshot_loaded_at       DATETIME2(0)         NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT UQ_FactOrders_Grain UNIQUE (OrderID_dd, ProductID_dd)
+);
+GO
+
+-- 8. Quarantine / Error Fact Table (fact_error)
+CREATE TABLE dbo.fact_error (
+    fact_error_sk     INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    SOR_SK            INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK) ON DELETE NO ACTION,
+    staging_raw_id_sk INT               NOT NULL,
+    execution_id      UNIQUEIDENTIFIER  NULL,
+    source_table      NVARCHAR(100)     NOT NULL,
+    OrderID_nk        INT               NULL,
+    ProductID_nk      INT               NULL,
+    CustomerID_nk     NVARCHAR(20)      NULL,
+    EmployeeID_nk     INT               NULL,
+    ShipVia_nk        INT               NULL,
+    TerritoryID_nk    INT               NULL,
+    OrderDate_raw     NVARCHAR(50)      NULL,
+    UnitPrice_raw     NVARCHAR(50)      NULL,
+    Quantity_raw      NVARCHAR(50)      NULL,
+    Discount_raw      NVARCHAR(50)      NULL,
+    error_reason      NVARCHAR(500)     NOT NULL,
+    logged_at         DATETIME2(0)      NOT NULL DEFAULT SYSDATETIME()
+);
+GO
