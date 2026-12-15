@@ -3,7 +3,7 @@ set -euo pipefail
 
 CFG_FILE="/init/sql_server_config.cfg"
 CFG_USER="sa"
-CFG_PASS="YourStrong@Passw0rd"
+CFG_PASS=""
 
 if [ -f "${CFG_FILE}" ]; then
     CFG_USER=$(awk -F'=' '/^username[[:space:]]*=/{gsub(/^[[:space:]]+|[[:space:]]+$/, "", $2); print $2}' "${CFG_FILE}")
@@ -13,6 +13,11 @@ fi
 HOST="${MSSQL_HOST:-sqlserver}"
 USER="${MSSQL_USER:-${CFG_USER}}"
 PASS="${MSSQL_SA_PASSWORD:-${CFG_PASS}}"
+
+if [ -z "${PASS}" ]; then
+    echo "ERROR: no SQL Server password: set MSSQL_SA_PASSWORD or the password in sql_server_config.cfg." >&2
+    exit 1
+fi
 
 if [ -x "/opt/mssql-tools/bin/sqlcmd" ]; then
     SQLCMD="/opt/mssql-tools/bin/sqlcmd"
