@@ -8,7 +8,7 @@ services:
         required: false
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-YourStrong@Passw0rd}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Start the stack with ./docker/start.sh, which reads the password from sql_server_config.cfg}"
       MSSQL_PID: "Developer"
     ports:
       - "${MSSQL_PORT:-1433}:1433"
@@ -37,7 +37,8 @@ services:
         required: false
     environment:
       MSSQL_HOST: "sqlserver"
-      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-YourStrong@Passw0rd}"
+      MSSQL_USER: "${MSSQL_USER:-sa}"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Start the stack with ./docker/start.sh, which reads the password from sql_server_config.cfg}"
     volumes:
       - ./init_db.sh:/init/init_db.sh:ro
       - ../sql_server_config.cfg:/init/sql_server_config.cfg:ro

@@ -19,8 +19,11 @@ Containerized SQL Server Dimensional Data Store (`ORDER_DDS`), Pydantic post-sta
 
 ## Setup & Execution
 
-    # 1. Start Dockerized SQL Server
-    cd docker && docker-compose up -d
+    # 1. Start Dockerized SQL Server (reads the password from sql_server_config.cfg)
+    ./docker/start.sh
+    #    other compose commands go through the same script, e.g.
+    #    ./docker/start.sh logs -f db-init
+    #    ./docker/start.sh down
 
     # 2. Install Python environment
     python -m venv .venv
