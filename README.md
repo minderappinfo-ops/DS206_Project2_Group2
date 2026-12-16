@@ -10,7 +10,15 @@ Northwind-style order data in `data/raw_data_source.xlsx`. The project includes:
 - a **pytest** suite (unit, validation, orchestration and Docker integration tests),
 - a **Power BI** dashboard guide (`dashboard/`).
 
-Team: Sargis, Arshak, Vardan, Milena, Mkrtich. Instructor: Arman Asryan (github.com/Arman-Asryan).
+## Team Members
+
+- [Sargis Shahinyan](https://github.com/minderappinfo-ops)
+- [Arshak Baghdasaryan](https://github.com/arshaluysbaghdasaryang)
+- [Vardan Grigoryan](https://github.com/vardangrigoryan1)
+- [Milena Mkrtumyan](https://github.com/MilenaMkrtumyan)
+- [Mkrtich Grigoryan](https://github.com/MkrtichGrig)
+
+**Instructor:** [Arman Asryan](https://github.com/Arman-Asryan)
 
 ---
 
