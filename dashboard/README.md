@@ -1,122 +1,161 @@
-# Power BI dashboard — `group2_dashboard.pbix` (extra credit)
-
-Power BI Desktop runs on **Windows only**. The member who builds the `.pbix` should:
-
-1. Start the database and run the pipeline once (repository README §3–4):
+# Power BI dashboard: Northwind sales (extra credit, Group 2)
+ 
+| Page | Purpose |
+|---|---|
+| **Sales Overview** | Revenue, growth and where orders ship |
+| **Customers & Operations** | Who buys, who sells, and how reliably orders ship on time |
+| **Category Tooltip** *(tooltip, hidden)* | Pops up when you hover over a bar in **Sales by category** |
+| **Customer Details** *(drill-through, hidden)* | Profile of one customer: right-click a customer → **Drill through** |
+ 
+The report is `group2_dashboard.pbix`; every measure is also listed in `dax_measures.dax`.
+ 
+---
+ 
+## 1. Refresh the report (Windows)
+ 
+1. **Start the database and load it** (repository root):
    ```powershell
    powershell -ExecutionPolicy Bypass -File docker\start.ps1
    python main.py --start_date=1996-07-01 --end_date=1998-05-31
    ```
-2. Save the file as `dashboard/group2_dashboard.pbix`.
-
-## 1. Connect to ORDER_DDS
-
-1. Go to **Home → Get data → SQL Server**.
-   - Server: `localhost,1433` (or the port in `sql_server_config.cfg`)
-   - Database: `ORDER_DDS`
-   - Data connectivity mode: **Import**
-2. Credentials: choose **Database** and enter the `username` / `password` from `sql_server_config.cfg`.
-   - Power BI stores them in *File → Options → Data source settings* on your PC. They are **not saved in the .pbix**.
-   - If prompted about encryption, accept the unencrypted / trusted certificate connection to the local container.
-3. Select these tables:
-   - `dbo.FactOrders`, `dbo.DimDate`
-   - `dbo.DimCustomers`, `dbo.DimEmployees`, `dbo.DimProducts`, `dbo.DimCategories`
-   - `dbo.DimSuppliers`, `dbo.DimShippers`, `dbo.DimTerritories`, `dbo.DimRegion`
-
-   Optionally also load `dbo.fact_error` and `audit.task_logs` for a data-quality page.
-
-## 2. Model
-
-- **Mark as date table:** select DimDate → *Table tools → Mark as date table* → `full_date`.
-- Sort `DimDate[month_name]` by `month_num`. Sort `DimDate[weekday_name]` by `iso_weekday_num`.
-- Relationships (Model view, all **many-to-one, single direction**, from FactOrders):
-
-| From (FactOrders) | To | Active |
-|---|---|---|
-| `order_date_sk` | `DimDate[date_sk]` | ✅ |
-| `shipped_date_sk` | `DimDate[date_sk]` | ❌ inactive (used with `USERELATIONSHIP`) |
-| `required_date_sk` | `DimDate[date_sk]` | ❌ inactive |
-| `Customer_sk` | `DimCustomers[Customer_sk]` | ✅ |
-| `Employee_sk` | `DimEmployees[Employee_sk]` | ✅ |
-| `Product_sk` | `DimProducts[Product_sk]` | ✅ |
-| `Category_sk` | `DimCategories[Category_sk]` | ✅ |
-| `Supplier_sk` | `DimSuppliers[Supplier_sk]` | ✅ |
-| `Shipper_sk` | `DimShippers[Shipper_sk]` | ✅ |
-| `Territory_sk` | `DimTerritories[Territory_sk]` | ✅ |
-| `Region_sk` | `DimRegion[Region_sk]` | ✅ |
-
-  Because DimCustomers / DimProducts are SCD2, a fact row is linked to the **version valid on its
-  OrderDate** (the pipeline resolves this). Use `IsCurrent = 1` only when you want current attributes.
-- **Page filter on every page:** `DimDate[calendar_year]` between 1996 and 1998. The data covers
-  1996-07-04 … 1998-05-06, while DimDate runs to 2030.
-
+2. **Open** `dashboard/group2_dashboard.pbix` in Power BI Desktop.
+3. **Refresh:** go to *Home → Refresh*. When asked for credentials:
+   - choose **Database**,
+   - enter `sa` and the password from `sql_server_config.cfg`,
+   - if it asks about encryption, click **OK** / **Connect** for the local container.
+ 
+   Is your SQL Server on another server name or port? Go to *Home → Transform data → Edit parameters* and set
+   `SqlServer` (for example `localhost` or `localhost,14333`), then refresh.
+4. **Check** the numbers against §7 below.
+ 
+### Data refresh and connectivity
+ 
+The report is built in Import mode: the query results are stored in `group2_dashboard.pbix`, so the
+dashboard can be viewed without a database connection. A connection to `ORDER_DDS` is required only to
+refresh the data. Credentials are stored in the local Power BI data-source settings of each machine and
+are not part of the file.
+ 
+| Environment | `SqlServer` parameter | Authentication | Refresh |
+|---|---|---|---|
+| Local SQL Server, default instance, `ORDER_DDS` loaded | `localhost` | Windows, or SQL login `sa` | Supported |
+| Docker setup of this repository (`docker\start.ps1`, `main.py`) | `localhost` or `localhost,1433` | SQL login `sa` (password in `sql_server_config.cfg`) | Supported |
+| SQL Server on a non-default port or a named instance | e.g. `localhost,14333`, `localhost\SQLEXPRESS` | As configured on that server | Supported after updating the parameter |
+ 
+---
+ 
+## 2. Data model
+ 
+The report imports ten tables from `ORDER_DDS` through `Sql.Database(SqlServer, SqlDatabase)`. The server and
+database names are report parameters (`SqlServer` = `localhost`, `SqlDatabase` = `ORDER_DDS`).
+ 
+| Table | Role |
+|---|---|
+| `FactOrders` | Fact table, one row per order line (2,155 rows) |
+| `DimDate` | Date dimension, marked as the date table on `full_date`; limited to 1996–1998 in Power Query |
+| `DimCustomers`, `DimProducts` | SCD2 dimensions; each fact row is linked to the version valid on its order date |
+| `DimEmployees`, `DimCategories`, `DimShippers` | SCD1 dimensions |
+| `DimSuppliers` | SCD3 dimension (current and prior contact) |
+| `DimRegion`, `DimTerritories` | SCD4 dimensions (current tables) |
+| `KeyMeasures` | Measure table holding all 45 DAX measures |
+ 
+All relationships are many-to-one and single-direction from `FactOrders` to the dimensions.
+`order_date_sk → DimDate` is active; `shipped_date_sk` and `required_date_sk → DimDate` are inactive and are
+used through `USERELATIONSHIP`.
+ 
+---
+ 
 ## 3. Measures
-
-Create them from [`dax_measures.dax`](dax_measures.dax) in a `_Measures` table:
-
-- **12 date-intelligence measures** (requirement ≥ 8): YTD, QTD, MTD, PY, YoY %, PY YTD,
-  Prev Month, MoM %, Rolling 3M, Running Total, Orders PY, Net Sales by Ship Date (`USERELATIONSHIP`).
-- **9 CALCULATE + FILTER measures** (requirement ≥ 5): Discounted Sales, Late Shipment Sales,
-  Late Orders, Late Shipment %, Unshipped Orders, High Value Line Sales, Beverages Sales,
-  Discontinued Product Sales, USA Customer Sales.
-
-Format: currency for sales measures; percentage for `%` measures.
-
-## 4. Pages (≥ 2 pages, 3–4 visuals and ≥ 2 slicers on each, Reset button on each)
-
-### Page 1 — Sales Overview
-
-| Visual | Type | Fields |
+ 
+45 measures, grouped in display folders of `KeyMeasures`:
+ 
+| Folder | Count | Measures |
 |---|---|---|
-| KPI cards | card | Net Sales, Net Sales YTD, Net Sales YoY %, Orders, Avg Order Value |
-| Monthly trend | **line chart (trend)** | X: `DimDate[year_month]`; Y: Net Sales, Net Sales PY |
-| Sales by category | **clustered bar (categorical)** | `DimCategories[CategoryName]`, Net Sales; tooltip page = *Product Tooltip* |
-| Sales by shipper | **donut (categorical)** | `DimShippers[CompanyName]`, Net Sales |
-| Country × year | **matrix (tabular)** | rows `FactOrders[ShipCountry]`, columns `DimDate[calendar_year]`, values Net Sales, Net Sales YoY % |
-
-Slicers: `DimDate[calendar_year]`, `DimCategories[CategoryName]` (and optionally `DimDate[quarter_name]`).
-
-### Page 2 — Customers & Operations
-
-| Visual | Type | Fields |
-|---|---|---|
-| Top customers | **table (tabular)** | `DimCustomers[CompanyName]`, `DimCustomers[Country]`, Net Sales, Orders, Late Shipment % |
-| Sales by employee | bar (categorical) | `DimEmployees[FullName]`, Net Sales, Discounted Sales |
-| Sales by region | column (categorical) | `DimRegion[RegionDescription]` → drill down `DimTerritories[TerritoryDescription]` |
-| Rolling sales | line / area (trend) | `DimDate[year_month]`, Net Sales Rolling 3M, Net Sales Running Total |
-
-Slicers: `DimRegion[RegionDescription]`, `DimCustomers[Country]`.
-
-### Tooltip page — Product Tooltip
-
-1. Add a new page. In *Format → Page information*, turn **Allow use as tooltip** on. Set the canvas type to **Tooltip**.
-2. Add cards: Net Sales, Units Sold, Discounted Sales. Add a bar chart: top 5 `DimProducts[ProductName]` by Net Sales (Top N filter).
-3. On the Page 1 category bar chart, go to *Format → Tooltips → Type: Report page → Page: Product Tooltip*.
-
-### Drill-through page — Customer Details
-
-1. Add a new page and drag `DimCustomers[CompanyName]` into **Drill through**. Power BI adds the Back button automatically.
-2. Add visuals:
-   - cards: Net Sales, Orders, Late Orders
-   - a table: `FactOrders[OrderID_dd]`, `FactOrders[OrderDate]`, `DimProducts[ProductName]`, `FactOrders[Quantity]`, Net Sales
-   - a line chart of Net Sales by `DimDate[year_month]`
-3. To use it: right-click a customer in the Page 2 table → **Drill through → Customer Details**.
-
-### Reset All Slicers button (one per page)
-
-1. Clear every slicer on the page.
-2. Open *View → Bookmarks* → **Add**, and rename it "Reset Page 1".
-3. In the bookmark's *…* menu, keep **Data** checked and uncheck **Display** / **Current page** if you only want slicers reset.
-4. Select *Selected visuals*, then pick the slicers only.
-5. *Insert → Buttons → Reset*, then in *Format → Action* set Type = **Bookmark**, Bookmark = "Reset Page 1".
-6. Repeat for Page 2. Ctrl+click tests the button in Desktop.
-
-## 5. Checklist against the assignment
-
-- [ ] connected to ORDER_DDS (Import)
-- [ ] ≥ 2 pages, 3–4 visuals each, ≥ 2 slicers each
-- [ ] ≥ 8 date-intelligence + ≥ 5 CALCULATE/FILTER measures
-- [ ] ≥ 2 tabular (matrix + table), ≥ 2 categorical (bar, donut, column), ≥ 1 trend (line)
-- [ ] 1 tooltip page + 1 drill-through page
-- [ ] Reset All Slicers button on each page
-- [ ] saved as `dashboard/group2_dashboard.pbix`
+| 1 · Core | 12 | Net Sales, Gross Sales, Discount Given, Avg Discount %, Units Sold, Orders, Customers, Avg Order Value, Avg Days to Ship, Late Shipment %, Net Sales Share %, Last Order Date |
+| 2 · Date intelligence | 13 | Net Sales YTD, QTD, MTD, PY, YoY %, PM, MoM %, Rolling 3M, Orders PY, Net Sales by Ship Date (`USERELATIONSHIP`), Net Sales YTD (latest), Net Sales PY YTD (latest), YTD Growth % |
+| 3 · CALCULATE + FILTER | 7 | Discounted Sales, Late Orders, Unshipped Orders, Big Ticket Sales, Discontinued Product Sales, Loyal Customer Sales, Cumulative Net Sales |
+| 4 · UI | 13 | Selected Years, chart titles, Selected Customer, Selected Category, YTD Growth Label, conditional colours |
+ 
+Notes on definitions:
+- *Late Shipment %* is the share of **shipped** orders delivered after the required date.
+- *YTD Growth %* compares 1 January up to the last order date with the same days of the previous year. It is
+  blank when the previous year is not fully covered by data (e.g. 1997 vs. 1996, which starts in July).
+- *Net Sales PY* and *Cumulative Net Sales* stop at the last order date (6 May 1998).
+ 
+---
+ 
+## 4. Pages and visuals
+ 
+### Sales Overview
+- **Slicers:** Year (synced with page 2), Category, Ship country; *Reset all slicers* button; page navigator.
+- **KPI cards:** Net sales, YTD growth vs. last year, Orders, Average order value.
+- **Sales by category** (clustered bar, categorical): report-page tooltip *Category Tooltip*.
+- **Monthly sales vs. last year** (line, trend): net sales and the same month of the previous year.
+- **Shipper share** (donut, categorical): share of net sales by shipper.
+- **Net sales by ship country and year** (matrix, tabular): heat map, sorted by total.
+ 
+### Customers & Operations
+- **Slicers:** Year, Sales region, Customer country; *Reset all slicers* button; page navigator.
+- **KPI cards:** Active customers, Orders shipped late, Average days to ship, Orders not shipped yet.
+- **Sales by employee** (clustered bar, categorical).
+- **Orders and late-shipment rate by month** (column + line combo, trend).
+- **Sales by region** (column, categorical): drill-down from region to territory.
+- **Customer leaderboard** (table, tabular): company, country, orders, net sales, late %; source of the drill-through.
+ 
+### Category Tooltip
+Category name, net sales, units, average discount and monthly net sales for the hovered category.
+ 
+### Customer Details (drill-through on `DimCustomers[CompanyName]`)
+Customer name, net sales, orders and late %; *Purchases over time* (net sales per month);
+*Net sales by category*; *Order lines* table (newest first); Back button.
+ 
+---
+ 
+## 5. Design
+ 
+Design choices follow Lecture 13:
+- **Layout:** filters sit in the upper-left rail, and each page has 4 related charts.
+- **Charts:** a horizontal sorted bar for comparison, a line for trend, a donut only for 3 slices, and a heat-map matrix for contribution.
+- **Colour:** bar charts use one blue scale where darker = higher net sales; lines are blue, last year is grey;
+  green / amber / red follow convention for YTD growth and late %.
+- **Dynamic titles:** chart titles show the selected years.
+- **Chart anatomy:** every chart has a title, a subtitle that explains the encoding, axis titles with units
+  where an axis is shown, data labels where the axis is hidden, and a legend when there is more than one series.
+- **Clean look:** the visual header is hidden on KPI cards; containers use small 4 px corners.
+ 
+---
+ 
+## 6. Using it
+ 
+- **Ctrl + click** a button while you're in Power BI Desktop (a plain click works in the Service).
+- **Drill through:** right-click a company in **Customer leaderboard** → *Drill through* → *Customer Details*.
+- **Tooltip:** hover over a bar in **Sales by category**.
+- **Drill down:** on **Sales by region**, click the down-arrow in the visual header, then click a region.
+ 
+---
+ 
+## 7. Expected values after refresh (no slicers selected)
+ 
+Calculated independently from `data/raw_data_source.xlsx`:
+ 
+| KPI | Value |
+|---|---|
+| Net sales | **$1,265,793** (1996: $208,084 · 1997: $617,085 · 1998: $440,624) |
+| Orders | **830** |
+| Average order value | **$1,525** |
+| YTD growth (1 Jan – 6 May 1998 vs. the same days of 1997) | **+119.4 %** |
+| Active customers | **89** |
+| Orders shipped late | **4.6 %** (37 of 809 shipped orders) |
+| Average days to ship | **8.5** |
+| Orders not shipped yet | **21** |
+| Top category / employee / shipper | Beverages $267,868 · Margaret Peacock $232,891 · United Package $533,548 |
+ 
+---
+ 
+## 8. Files
+ 
+```
+dashboard/
+├── group2_dashboard.pbix         ← the report (open in Power BI Desktop)
+├── dax_measures.dax              ← all measures in one readable file
+└── README.md
+```
