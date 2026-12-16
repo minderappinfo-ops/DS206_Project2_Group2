@@ -1,0 +1,56 @@
+// ------------------------- Core -------------------------
+Net Sales = SUM ( FactOrders[NetSalesAmount] )
+Gross Sales = SUM ( FactOrders[GrossAmount] )
+Discount Given = [Gross Sales] - [Net Sales]
+Avg Discount % = DIVIDE ( [Discount Given], [Gross Sales] )
+Units Sold = SUM ( FactOrders[Quantity] )
+Orders = DISTINCTCOUNT ( FactOrders[OrderID_dd] )
+Customers = CALCULATE ( DISTINCTCOUNT ( DimCustomers[CustomerID_nk] ), FactOrders )
+Avg Order Value = DIVIDE ( [Net Sales], [Orders] )
+Avg Days to Ship = AVERAGEX ( SUMMARIZE ( FILTER ( FactOrders, NOT ISBLANK ( FactOrders[ShippedDate] ) ), FactOrders[OrderID_dd], FactOrders[OrderDate], FactOrders[ShippedDate] ), DATEDIFF ( FactOrders[OrderDate], FactOrders[ShippedDate], DAY ) )
+Late Shipment % = VAR _shipped = [Orders] - [Unshipped Orders] RETURN IF ( _shipped > 0, DIVIDE ( [Late Orders] + 0, _shipped ) )   // share of shipped orders
+Net Sales Share % = DIVIDE ( [Net Sales], CALCULATE ( [Net Sales], ALLSELECTED () ) )
+Last Order Date = CALCULATE ( MAX ( FactOrders[OrderDate] ), REMOVEFILTERS () )   // hidden helper
+// ------------------------- Core -------------------------
+
+// ---------------------------- Date Intelligence ----------------------------
+Net Sales YTD = TOTALYTD ( [Net Sales], DimDate[full_date] )
+Net Sales QTD = TOTALQTD ( [Net Sales], DimDate[full_date] )
+Net Sales MTD = TOTALMTD ( [Net Sales], DimDate[full_date] )
+Net Sales PY = IF ( MIN ( DimDate[full_date] ) <= [Last Order Date], CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( DimDate[full_date] ) ) )
+Net Sales YoY % = VAR _py = [Net Sales PY] RETURN IF ( NOT ISBLANK ( _py ), DIVIDE ( [Net Sales] - _py, _py ) )
+Net Sales PM = CALCULATE ( [Net Sales], DATEADD ( DimDate[full_date], -1, MONTH ) )
+Net Sales MoM % = VAR _pm = [Net Sales PM] RETURN IF ( NOT ISBLANK ( _pm ), DIVIDE ( [Net Sales] - _pm, _pm ) )
+Net Sales Rolling 3M = CALCULATE ( [Net Sales], DATESINPERIOD ( DimDate[full_date], MAX ( DimDate[full_date] ), -3, MONTH ) )
+Orders PY = CALCULATE ( [Orders], DATEADD ( DimDate[full_date], -1, YEAR ) )
+Net Sales by Ship Date = CALCULATE ( [Net Sales], USERELATIONSHIP ( FactOrders[shipped_date_sk], DimDate[date_sk] ) )
+Net Sales YTD (latest) = VAR _last = MAX ( FactOrders[OrderDate] ) RETURN CALCULATE ( [Net Sales], DATESBETWEEN ( DimDate[full_date], DATE ( YEAR ( _last ), 1, 1 ), _last ) )
+Net Sales PY YTD (latest) = VAR _last = MAX ( FactOrders[OrderDate] ) RETURN CALCULATE ( [Net Sales], DATESBETWEEN ( DimDate[full_date], EDATE ( DATE ( YEAR ( _last ), 1, 1 ), -12 ), EDATE ( _last, -12 ) ) )
+YTD Growth % = VAR _first = CALCULATE ( MIN ( FactOrders[OrderDate] ), REMOVEFILTERS () ) VAR _last = MAX ( FactOrders[OrderDate] ) VAR _pyStart = EDATE ( DATE ( YEAR ( _last ), 1, 1 ), -12 ) VAR _py = [Net Sales PY YTD (latest)] RETURN IF ( _pyStart >= _first && NOT ISBLANK ( _py ), DIVIDE ( [Net Sales YTD (latest)] - _py, _py ) )
+// ---------------------------- Date Intelligence ----------------------------
+
+// ---------------------------- CALCULATE + FILTER ----------------------------
+Discounted Sales = CALCULATE ( [Net Sales], FILTER ( FactOrders, FactOrders[Discount] > 0 ) )
+Late Orders = CALCULATE ( [Orders], FILTER ( FactOrders, NOT ISBLANK ( FactOrders[ShippedDate] ) && FactOrders[ShippedDate] > FactOrders[RequiredDate] ) )
+Unshipped Orders = CALCULATE ( [Orders], FILTER ( FactOrders, ISBLANK ( FactOrders[ShippedDate] ) ) ) + 0
+Big Ticket Sales = CALCULATE ( [Net Sales], FILTER ( FactOrders, FactOrders[NetSalesAmount] >= 1000 ) )
+Discontinued Product Sales = CALCULATE ( [Net Sales], FILTER ( DimProducts, DimProducts[Discontinued] = TRUE () ) )
+Loyal Customer Sales = CALCULATE ( [Net Sales], FILTER ( VALUES ( DimCustomers[CustomerID_nk] ), CALCULATE ( [Orders] ) >= 10 ) )
+Cumulative Net Sales = IF ( MIN ( DimDate[full_date] ) <= [Last Order Date], CALCULATE ( [Net Sales], FILTER ( ALL ( DimDate[full_date] ), DimDate[full_date] <= MAX ( DimDate[full_date] ) ) ) )
+// ---------------------------- CALCULATE + FILTER ----------------------------
+
+// ---------------------------- UI ----------------------------
+YTD Growth Label = VAR _g = [YTD Growth %] RETURN IF ( ISBLANK ( _g ), "n/a", FORMAT ( _g, "+0.0%;-0.0%;0.0%" ) )
+Selected Years = VAR _n = COUNTROWS ( VALUES ( DimDate[calendar_year] ) ) VAR _lo = MIN ( DimDate[calendar_year] ) VAR _hi = MAX ( DimDate[calendar_year] ) RETURN IF ( NOT ISFILTERED ( DimDate[calendar_year] ), "1996 – 1998", IF ( _n = 1, FORMAT ( _lo, "0" ), IF ( _hi - _lo + 1 = _n, _lo & " – " & _hi, CONCATENATEX ( VALUES ( DimDate[calendar_year] ), DimDate[calendar_year], ", ", DimDate[calendar_year], ASC ) ) ) )
+Title · Trend = "Monthly sales vs. last year · " & [Selected Years]
+Title · Categories = "Sales by category · " & [Selected Years]
+Title · Countries = "Net sales by ship country and year"
+Title · Employees = "Sales by employee · " & [Selected Years]
+Title · Shippers = "Shipper share · " & [Selected Years]
+Title · Regions = "Sales by region · " & [Selected Years]
+Title · Leaderboard = "Customer leaderboard · " & [Selected Years]
+Selected Customer = SELECTEDVALUE ( DimCustomers[CompanyName], "Select a customer" )
+Selected Category = SELECTEDVALUE ( DimCategories[CategoryName], "All categories" )
+Color · Growth = SWITCH ( TRUE (), ISBLANK ( [YTD Growth %] ), "#7B8794", [YTD Growth %] >= 0, "#2E8B57", "#C0392B" )
+Color · Late = SWITCH ( TRUE (), ISBLANK ( [Late Shipment %] ), "#7B8794", [Late Shipment %] > 0.06, "#C0392B", [Late Shipment %] > 0.03, "#D68910", "#2E8B57" )
+// ---------------------------- UI ----------------------------
