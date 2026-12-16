@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -198,7 +197,8 @@ def test_08_scd3_current_and_prior(query):
                 "WHERE SupplierID_nk = 1")[0]
     assert row[0] == "New Contact"
     assert row[1] == "Charlotte Cooper"
-    assert row[2] == (datetime.now() - timedelta(days=1)).strftime("%Y%m%d")
+    server_yesterday = query("SELECT CONVERT(CHAR(8), DATEADD(DAY, -1, SYSDATETIME()), 112)")[0][0]
+    assert row[2] == server_yesterday
 
 
 def test_09_scd4_history_tables(query):
