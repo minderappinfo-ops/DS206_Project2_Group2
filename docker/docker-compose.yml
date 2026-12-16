@@ -41,7 +41,6 @@ services:
       MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Start the stack with ./docker/start.sh, which reads the password from sql_server_config.cfg}"
     volumes:
       - ./init_db.sh:/init/init_db.sh:ro
-      - ../sql_server_config.cfg:/init/sql_server_config.cfg:ro
       - ../infrastructure_initiation:/infrastructure_initiation:ro
     entrypoint: ["/bin/bash", "/init/init_db.sh"]
     restart: "no"
