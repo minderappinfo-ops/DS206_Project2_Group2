@@ -1,0 +1,94 @@
+2026-12-16 15:40:05 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Pipeline started on ORDER_DDS for window 1996-07-01 .. 1998-05-31
+2026-12-16 15:40:05 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task ingest_staging started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 8 rows into dbo.Categories
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 91 rows into dbo.Customers
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 9 rows into dbo.Employees
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 4 rows into dbo.Region
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 3 rows into dbo.Shippers
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 29 rows into dbo.Suppliers
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 53 rows into dbo.Territories
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 77 rows into dbo.Products
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 830 rows into dbo.Orders
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Staged 2155 rows into dbo.OrderDetails
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task ingest_staging succeeded: read=3259 inserted=3259 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task validate_staging started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Validation passed: 3259 rows checked, 0 quarantined
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task validate_staging succeeded: read=3259 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_categories started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_categories committed: {'rows_read': 8, 'rows_inserted': 8, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_categories succeeded: read=8 inserted=8 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_suppliers started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_suppliers committed: {'rows_read': 29, 'rows_inserted': 29, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_suppliers succeeded: read=29 inserted=29 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_region started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_region committed: {'rows_read': 4, 'rows_inserted': 4, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_region succeeded: read=4 inserted=4 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_territories started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_territories committed: {'rows_read': 53, 'rows_inserted': 53, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_territories succeeded: read=53 inserted=53 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_shippers started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_shippers committed: {'rows_read': 3, 'rows_inserted': 3, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_shippers succeeded: read=3 inserted=3 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_employees started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_employees committed: {'rows_read': 9, 'rows_inserted': 9, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_employees succeeded: read=9 inserted=9 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_customers started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_customers committed: {'rows_read': 91, 'rows_inserted': 91, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_customers succeeded: read=91 inserted=91 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_products started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_products committed: {'rows_read': 77, 'rows_inserted': 77, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_dim_products succeeded: read=77 inserted=77 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_fact started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_fact committed: {'rows_read': 2155, 'rows_inserted': 2155, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_fact succeeded: read=2155 inserted=2155 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_fact_error started
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_fact_error committed: {'rows_read': 2155, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Task update_fact_error succeeded: read=2155 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:06 | INFO     | 396309b6-534a-4ce6-946d-dbe033f2c2ff | dimensional_data_pipeline.flow | Pipeline finished with status SUCCESS
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Pipeline started on ORDER_DDS for window 1996-07-01 .. 1998-05-31
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task ingest_staging started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 8 rows into dbo.Categories
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 91 rows into dbo.Customers
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 9 rows into dbo.Employees
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 4 rows into dbo.Region
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 3 rows into dbo.Shippers
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 29 rows into dbo.Suppliers
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 53 rows into dbo.Territories
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 77 rows into dbo.Products
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 830 rows into dbo.Orders
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Staged 2155 rows into dbo.OrderDetails
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task ingest_staging succeeded: read=3259 inserted=3259 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task validate_staging started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Validation passed: 3259 rows checked, 0 quarantined
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task validate_staging succeeded: read=3259 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_categories started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_categories committed: {'rows_read': 8, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_categories succeeded: read=8 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_suppliers started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_suppliers committed: {'rows_read': 29, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_suppliers succeeded: read=29 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_region started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_region committed: {'rows_read': 4, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_region succeeded: read=4 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_territories started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_territories committed: {'rows_read': 53, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_territories succeeded: read=53 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_shippers started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_shippers committed: {'rows_read': 3, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_shippers succeeded: read=3 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_employees started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_employees committed: {'rows_read': 9, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_employees succeeded: read=9 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_customers started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_customers committed: {'rows_read': 91, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_customers succeeded: read=91 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_products started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_products committed: {'rows_read': 77, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_dim_products succeeded: read=77 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_fact started
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_fact committed: {'rows_read': 2155, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_fact succeeded: read=2155 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:07 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_fact_error started
+2026-12-16 15:40:08 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_fact_error committed: {'rows_read': 2155, 'rows_inserted': 0, 'rows_updated': 0, 'rows_deleted': 0}
+2026-12-16 15:40:08 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Task update_fact_error succeeded: read=2155 inserted=0 updated=0 deleted=0 quarantined=0
+2026-12-16 15:40:08 | INFO     | 1624877a-c66e-49d8-b428-d819faf345a6 | dimensional_data_pipeline.flow | Pipeline finished with status SUCCESS
