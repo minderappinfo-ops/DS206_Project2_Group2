@@ -250,6 +250,7 @@ GO
 
 CREATE TABLE dbo.DimRegion_History (
     HistoryID         INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Region_sk         INT               NOT NULL,  -- key of the row in DimRegion (current table)
     RegionID_nk       INT               NOT NULL,
     SOR_SK            INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
     staging_raw_id_sk INT               NOT NULL,
@@ -277,6 +278,7 @@ GO
 
 CREATE TABLE dbo.DimTerritories_History (
     HistoryID            INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Territory_sk         INT               NOT NULL,  -- key of the row in DimTerritories (current table)
     TerritoryID_nk       INT               NOT NULL,
     SOR_SK               INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK),
     staging_raw_id_sk    INT               NOT NULL,
