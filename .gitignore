@@ -12,3 +12,7 @@ Thumbs.db
 *.log
 !logs/logs_dimensional_data_pipeline.txt
 .env
+
+# Local secrets: real connection config is never committed (template: sql_server_config.cfg.example)
+sql_server_config.cfg
+*.cfg.local

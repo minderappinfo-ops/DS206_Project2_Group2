@@ -1,0 +1,18 @@
+; DS 206 Group 2 - SQL Server connection settings (TEMPLATE, safe to commit)
+;
+; The real file is sql_server_config.cfg. It is git-ignored so the password
+; never reaches GitHub. ./docker/start.sh creates it from this template on the
+; first run and fills in a random strong password; or copy it by hand:
+;     cp sql_server_config.cfg.example sql_server_config.cfg
+;
+; Environment variables override these values (MSSQL_HOST, MSSQL_PORT,
+; MSSQL_DATABASE, MSSQL_USER, MSSQL_SA_PASSWORD, ODBC_DRIVER).
+
+[sql_server]
+driver = ODBC Driver 18 for SQL Server
+server = localhost,1433
+database = ORDER_DDS
+username = sa
+password = CHANGE_ME
+trust_server_certificate = yes
+encrypt = yes
