@@ -1,4 +1,4 @@
--- Static DDL: Audit tables, Dim_SOR, Sequences, Dimensions (SCD1-SCD4), FactOrders, fact_error
+-- Static DDL: Audit tables, Dim_SOR, Sequences, DimDate, Dimensions (SCD1-SCD4), FactOrders, fact_error
 
 USE ORDER_DDS;
 GO
@@ -13,9 +13,9 @@ BEGIN
 END;
 GO
 
--- 1. Rerunnable DROP order: Facts -> Dimensions -> Audit -> Sequences  
 DROP TABLE IF EXISTS dbo.fact_error;
 DROP TABLE IF EXISTS dbo.FactOrders;
+DROP TABLE IF EXISTS dbo.DimDate;
 DROP TABLE IF EXISTS dbo.DimTerritories_History;
 DROP TABLE IF EXISTS dbo.DimTerritories;
 DROP TABLE IF EXISTS dbo.DimRegion_History;
@@ -27,6 +27,7 @@ DROP TABLE IF EXISTS dbo.DimEmployees;
 DROP TABLE IF EXISTS dbo.DimCustomers;
 DROP TABLE IF EXISTS dbo.DimCategories;
 DROP TABLE IF EXISTS dbo.Dim_SOR;
+DROP TABLE IF EXISTS audit.validation_errors;
 DROP TABLE IF EXISTS audit.task_logs;
 DROP TABLE IF EXISTS audit.pipeline_runs;
 GO
@@ -35,7 +36,6 @@ DROP SEQUENCE IF EXISTS dbo.Customer_DURABLE_SK_Seq;
 DROP SEQUENCE IF EXISTS dbo.Product_DURABLE_SK_Seq;
 GO
 
--- 2. Durable Surrogate Key Sequences for SCD2 Dimensions  
 CREATE SEQUENCE dbo.Customer_DURABLE_SK_Seq
     AS INT
     START WITH 1
@@ -48,7 +48,6 @@ CREATE SEQUENCE dbo.Product_DURABLE_SK_Seq
     INCREMENT BY 1;
 GO
 
--- 3. Audit Schema Tables
 CREATE TABLE audit.pipeline_runs (
     execution_id     UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
     start_date_param DATE             NULL,
@@ -77,7 +76,21 @@ CREATE TABLE audit.task_logs (
 );
 GO
 
--- 4. System of Record Dimension (Dim_SOR)
+-- Pydantic validation failures
+CREATE TABLE audit.validation_errors (
+    validation_error_id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    execution_id        UNIQUEIDENTIFIER  NOT NULL REFERENCES audit.pipeline_runs(execution_id),
+    staging_table       NVARCHAR(100)     NOT NULL,
+    staging_raw_id_sk   INT               NULL,
+    natural_key         NVARCHAR(100)     NULL,
+    field_name          NVARCHAR(150)     NOT NULL,
+    error_message       NVARCHAR(1000)    NOT NULL,
+    severity            VARCHAR(20)       NOT NULL CHECK (severity IN ('QUARANTINE', 'HALT')),
+    raw_record          NVARCHAR(MAX)     NULL,
+    logged_at           DATETIME2(0)      NOT NULL DEFAULT SYSDATETIME()
+);
+GO
+
 CREATE TABLE dbo.Dim_SOR (
     SOR_SK                 INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     staging_raw_table_name NVARCHAR(100)     NOT NULL UNIQUE,
@@ -100,7 +113,50 @@ VALUES
     (N'Territories');
 GO
 
--- 5. Group 2 Dimensions (SCD1 & SCD2)
+CREATE TABLE dbo.DimDate (
+    date_sk          INT          NOT NULL PRIMARY KEY,   -- YYYYMMDD
+    full_date        DATE         NOT NULL UNIQUE,
+    calendar_year    SMALLINT     NOT NULL,
+    calendar_quarter TINYINT      NOT NULL,
+    quarter_name     CHAR(2)      NOT NULL,
+    month_num        TINYINT      NOT NULL,
+    month_name       VARCHAR(15)  NOT NULL,
+    year_month       CHAR(7)      NOT NULL,               -- YYYY-MM
+    day_of_month     TINYINT      NOT NULL,
+    iso_weekday_num  TINYINT      NOT NULL,               -- 1=Mon .. 7=Sun
+    weekday_name     VARCHAR(15)  NOT NULL,
+    is_weekend       BIT          NOT NULL
+);
+GO
+
+DECLARE @StartDate DATE = '1995-01-01';
+DECLARE @EndDate   DATE = '2030-12-31';
+
+WITH DateSeries AS (
+    SELECT @StartDate AS d
+    UNION ALL
+    SELECT DATEADD(DAY, 1, d) FROM DateSeries WHERE d < @EndDate
+)
+INSERT INTO dbo.DimDate (
+    date_sk, full_date, calendar_year, calendar_quarter, quarter_name, month_num, month_name,
+    year_month, day_of_month, iso_weekday_num, weekday_name, is_weekend
+)
+SELECT
+    YEAR(d) * 10000 + MONTH(d) * 100 + DAY(d),
+    d,
+    YEAR(d),
+    DATEPART(QUARTER, d),
+    CONCAT('Q', DATEPART(QUARTER, d)),
+    MONTH(d),
+    DATENAME(MONTH, d),
+    CONVERT(CHAR(7), d, 126),
+    DAY(d),
+    ((DATEPART(WEEKDAY, d) + @@DATEFIRST - 2) % 7) + 1,
+    DATENAME(WEEKDAY, d),
+    CASE WHEN ((DATEPART(WEEKDAY, d) + @@DATEFIRST - 2) % 7) + 1 IN (6, 7) THEN 1 ELSE 0 END
+FROM DateSeries
+OPTION (MAXRECURSION 0);
+GO
 
 -- DimCategories: SCD1
 CREATE TABLE dbo.DimCategories (
@@ -211,7 +267,6 @@ CREATE TABLE dbo.DimShippers (
 );
 GO
 
--- 6. Group 2 Dimensions (SCD3 & SCD4)
 -- DimSuppliers: SCD3 with delete (one tracked attribute: ContactName current & prior + CHAR(8) ValidTo)
 CREATE TABLE dbo.DimSuppliers (
     Supplier_sk               INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
@@ -291,7 +346,6 @@ CREATE TABLE dbo.DimTerritories_History (
 );
 GO
 
--- 7. FactOrders (SNAPSHOT at OrderID_dd + ProductID_dd grain; ON DELETE NO ACTION on all FKs)
 CREATE TABLE dbo.FactOrders (
     FactOrders_sk            BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     OrderID_dd               INT                  NOT NULL,
@@ -310,9 +364,9 @@ CREATE TABLE dbo.FactOrders (
     OrderDate                DATE                 NOT NULL,
     RequiredDate             DATE                 NULL,
     ShippedDate              DATE                 NULL,
-    order_date_sk            INT                  NOT NULL,
-    required_date_sk         INT                  NULL,
-    shipped_date_sk          INT                  NULL,
+    order_date_sk            INT                  NOT NULL REFERENCES dbo.DimDate(date_sk) ON DELETE NO ACTION,
+    required_date_sk         INT                  NULL     REFERENCES dbo.DimDate(date_sk),
+    shipped_date_sk          INT                  NULL     REFERENCES dbo.DimDate(date_sk),
     UnitPrice                DECIMAL(10,2)        NOT NULL,
     Quantity                 INT                  NOT NULL,
     Discount                 DECIMAL(5,4)         NOT NULL DEFAULT 0,
@@ -330,7 +384,6 @@ CREATE TABLE dbo.FactOrders (
 );
 GO
 
--- 8. Quarantine / Error Fact Table (fact_error)
 CREATE TABLE dbo.fact_error (
     fact_error_sk     INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     SOR_SK            INT               NOT NULL REFERENCES dbo.Dim_SOR(SOR_SK) ON DELETE NO ACTION,
